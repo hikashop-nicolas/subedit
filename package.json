@@ -46,7 +46,7 @@
     "mediaplay": "github:hikashop-nicolas/mediaplay#216bb47"
   },
   "devDependencies": {
-    "cypress": "^15.19.0",
+    "cypress": "^15.21.2",
     "start-server-and-test": "^2.1.5",
     "tsgo": "npm:typescript@^7.0.2",
     "typescript": "^6.0.3",
