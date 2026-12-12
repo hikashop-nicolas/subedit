@@ -86,7 +86,7 @@ than loaded into memory.
   MKV, WebVTT in MP4), stream-copying video/audio with no re-encode, streamed to disk so
   multi-GB files never buffer in memory.
 - **Self-contained i18n** (English, French, Japanese, Spanish, German, Portuguese, Russian,
-  Simplified Chinese, Italian, Polish, Korean and Turkish), auto-detected, host-overridable
+  Simplified Chinese, Italian, Polish, Korean, Turkish, Dutch, Swedish, Norwegian Bokmål, Danish, Ukrainian, Czech, Slovak, Bulgarian, Serbian, Croatian, Hebrew, Arabic, Persian and Traditional Chinese), auto-detected, host-overridable
   via `setLocale()`.
 
 ## Keyboard & accessibility

@@ -4,6 +4,20 @@
 // one via setLocale(). Placeholders like {n} are filled by t(key, { n }).
 
 import { setFontLocale } from "fontshelf";
+import nl from "./locales/nl";
+import sv from "./locales/sv";
+import nb from "./locales/nb";
+import da from "./locales/da";
+import uk from "./locales/uk";
+import cs from "./locales/cs";
+import sk from "./locales/sk";
+import bg from "./locales/bg";
+import sr from "./locales/sr";
+import hr from "./locales/hr";
+import he from "./locales/he";
+import ar from "./locales/ar";
+import fa from "./locales/fa";
+import zhTW from "./locales/zh-TW";
 
 type Dict = Record<string, string>;
 
@@ -3403,7 +3417,7 @@ const tr: Dict = {
   fontEmbedRestricted: "{name} lisansı, düzenlenebilir bir dosyaya gömülmesine izin vermiyor.",
 };
 
-const LOCALES: Record<string, Dict> = { en, fr, ja, es, de, pt, ru, zh, it, pl, ko, tr };
+const LOCALES: Record<string, Dict> = { en, fr, ja, es, de, pt, ru, zh, it, pl, ko, tr, nl, sv, nb, da, uk, cs, sk, bg, sr, hr, he, ar, fa, "zh-TW": zhTW };
 
 let current: Dict = en;
 let currentCode = "en";
@@ -3414,7 +3428,7 @@ function detect(): Dict {
       ? navigator.languages ?? [navigator.language]
       : [];
   for (const lang of langs) {
-    const base = (lang || "").toLowerCase().split("-")[0];
+    const base = localeOf((lang || ""));
     if (LOCALES[base]) {
       currentCode = base;
       return LOCALES[base];
@@ -3440,7 +3454,7 @@ export function alignmentOptions(): { value: string; label: string }[] {
 
 // Force a specific locale (host override). Unknown codes fall back to English.
 export function setLocale(code: string): void {
-  const base = (code || "").toLowerCase().split("-")[0];
+  const base = localeOf((code || ""));
   current = LOCALES[base] ?? en;
   currentCode = LOCALES[base] ? base : "en";
   setFontLocale(currentCode); // fontshelf's picker and dialogs follow
@@ -3450,4 +3464,13 @@ export function t(key: string, vars?: Record<string, string | number>): string {
   let s = current[key] ?? en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
   return s;
+}
+
+/** Dictionary code for a language tag: zh-TW/HK/MO/Hant is Traditional Chinese, no/nn Bokmål, iw Hebrew. */
+function localeOf(tag: string): string {
+  const parts = tag.toLowerCase().split("-");
+  const base = parts[0]!;
+  if (base === "zh" && parts.some((p) => p === "tw" || p === "hk" || p === "mo" || p === "hant")) return "zh-TW";
+  if (base === "no" || base === "nn") return "nb";
+  return base === "iw" ? "he" : base;
 }
