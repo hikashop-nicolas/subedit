@@ -1,7 +1,8 @@
-// Main-thread driver for the Whisper worker. Spawns the worker, streams progress, and
-// resolves with word timestamps. Cancelling terminates the worker (transformers.js has no
+// Main-thread driver for Whisper, which runs in localml's worker: spawns it, streams progress
+// and resolves with word timestamps. Cancelling terminates the worker (transformers.js has no
 // mid-inference abort), which is enough for our flow.
 import { afterConsent, MODEL_HOSTS } from "localml/consent";
+import { mlWorker } from "localml/ml-worker";
 import { whisperModel, type WordTs, type TranscribeProgress, type DtypeSpec } from "./backend";
 
 export interface WhisperResult {
@@ -45,7 +46,7 @@ function declinedError(): Error {
 }
 
 function startWhisper(audio: Float32Array, opts: WhisperOptions, onProgress?: (p: TranscribeProgress) => void): WhisperRun {
-  const worker = new Worker(new URL("./whisper.worker.ts", import.meta.url), { type: "module" });
+  const worker = mlWorker("transcribe");
   let device: "webgpu" | "wasm" = "wasm";
 
   const done = new Promise<WhisperResult>((resolve, reject) => {

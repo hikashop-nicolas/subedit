@@ -38,7 +38,6 @@
     "prepare": "tsc -p tsconfig.json && node scripts/fix-worker-urls.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "^4.2.0",
     "codem-isoboxer": "^0.3.10",
     "fontshelf": "github:hikashop-nicolas/fontshelf#6463ac2",
     "localml": "github:hikashop-nicolas/localml",
