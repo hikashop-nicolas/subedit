@@ -111,6 +111,7 @@ export function injectStyles(): void {
 .se-widthfield{width:44px;font:inherit;padding:2px 4px;border:1px solid var(--se-border);border-radius:5px;background:var(--se-bg);color:var(--se-fg);}
 .se-alpha{width:54px;}
 .se-fontname{width:96px;font:inherit;padding:2px 4px;border:1px solid var(--se-border);border-radius:5px;background:var(--se-bg);color:var(--se-fg);}
+.se-fontlist{width:22px;min-width:0;margin-inline-start:-4px;padding:2px 0;border:1px solid var(--se-border);border-radius:5px;background:var(--se-bg);color:var(--se-fg);}
 .se-inbtn{font:600 12px system-ui;width:26px;height:24px;border:1px solid var(--se-border);border-radius:5px;background:var(--se-bg);color:var(--se-fg);cursor:pointer;}
 .se-inbtn:hover{border-color:var(--se-accent);}
 .se-in-i{font-style:italic;}

@@ -6,7 +6,7 @@
 import type { AssStyle, SubtitleDoc } from "./cue";
 import { assColorToHex, hexToAssColor, makeDefaultStyle, uniqueStyleName, embeddedFontNames, embedFonts, removeEmbeddedFamily, fontUsage, type FontToEmbed } from "./formats/ass";
 import { t, alignmentOptions } from "./i18n";
-import { createFontSelect, getFontFile, getFontState, type FontFile } from "fontshelf";
+import { createFontSelect, getFontFile, type FontFile } from "fontshelf";
 
 export interface StylesEditorHost {
   getDoc(): SubtitleDoc;
@@ -264,19 +264,6 @@ export function openStyleEditor(host: StylesEditorHost, style: AssStyle): void {
   const fontInput = document.createElement("input");
   fontInput.type = "text";
   fontInput.value = style.fields.Fontname ?? "";
-  fontInput.setAttribute("list", "se-fontlist");
-  const datalist = document.createElement("datalist");
-  datalist.id = "se-fontlist";
-  const fillDatalist = (): void => {
-    const st = getFontState();
-    const names = new Set([...documentFonts(doc), ...st.added, ...st.installed]);
-    datalist.replaceChildren(...[...names].map((f) => {
-      const o = document.createElement("option");
-      o.value = f;
-      return o;
-    }));
-  };
-  fillDatalist();
   const fontOpts = host.fonts;
   const picker = createFontSelect({
     docFonts: documentFonts(doc),
@@ -294,13 +281,12 @@ export function openStyleEditor(host: StylesEditorHost, style: AssStyle): void {
     style.fields.Fontname = fontInput.value.trim();
     picker.setDocFonts(documentFonts(doc));
     picker.set(style.fields.Fontname);
-    fillDatalist();
     refreshEmbed();
     host.onChange();
   };
   fontInput.addEventListener("change", commitFont);
   fontRow.append(fontInput, picker.select);
-  fontWrap.append(fontRow, datalist);
+  fontWrap.append(fontRow);
   gGeneral.appendChild(fontWrap);
   onClose.push(() => picker.teardown());
 

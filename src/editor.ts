@@ -994,7 +994,6 @@ class SubtitleEditor implements SubtitleEditorHandle {
     name.type = "text";
     name.className = "se-fontname";
     name.title = t("tipFontName");
-    name.setAttribute("list", "se-spanfontlist");
     name.placeholder = style?.fields.Fontname ?? "";
     name.value = cue.text.match(/\\fn([^\\}]+)/)?.[1]?.trim() ?? "";
     name.addEventListener("change", () => {
@@ -1002,25 +1001,30 @@ class SubtitleEditor implements SubtitleEditorHandle {
       ta.value = name.value.trim() === "" ? stripped : `{\\fn${name.value.trim()}}` + stripped;
       this.updateCue(cue.id, { text: ta.value }, true);
     });
-    g.append(name, this.fontDatalist(), this.numField(cue, ta, "fs", t("tipFontSize")));
+    g.append(name, this.fontList(name), this.numField(cue, ta, "fs", t("tipFontSize")));
     return g;
   }
 
-  private fontDatalist(): HTMLDataListElement {
-    const dl = document.createElement("datalist");
-    dl.id = "se-spanfontlist";
+  // The known fonts, in a real select beside the box: Android's web view shows no datalist.
+  private fontList(name: HTMLInputElement): HTMLSelectElement {
+    const list = document.createElement("select");
+    list.className = "se-fontlist";
+    list.title = t("tipFontName");
+    list.setAttribute("aria-label", t("styleFont"));
     const fonts = new Set<string>();
     for (const s of this.doc.styles ?? []) if (s.fields.Fontname) fonts.add(s.fields.Fontname);
     for (const f of embeddedFontNames(this.doc)) fonts.add(f);
     for (const f of ["Arial", "Helvetica", "Times New Roman", "Verdana", "Tahoma", "Trebuchet MS", "Georgia", "Courier New", "Comic Sans MS"]) fonts.add(f);
     const st = getFontState();
     for (const f of [...st.added, ...st.installed]) fonts.add(f);
-    for (const f of fonts) {
-      const o = document.createElement("option");
-      o.value = f;
-      dl.appendChild(o);
-    }
-    return dl;
+    for (const f of fonts) list.add(new Option(f, f));
+    list.selectedIndex = -1;
+    list.addEventListener("change", () => {
+      name.value = list.value;
+      list.selectedIndex = -1; // so the same font can be picked again
+      name.dispatchEvent(new Event("change"));
+    });
+    return list;
   }
 
   private colorButton(cue: Cue, ta: HTMLTextAreaElement, tag: string, styleField: string, title: string): HTMLElement {
@@ -1922,7 +1926,7 @@ class SubtitleEditor implements SubtitleEditorHandle {
       this.markDirty();
     });
     cwrap.appendChild(cb);
-    row.append(cwrap, this.assField(cue, "Name", t("actor"), "text", "se-actorfield", undefined, t("tipActor")), this.assField(cue, "Layer", t("layer"), "number", "se-numfield", undefined, t("tipLayer")), this.assEffectField(cue));
+    row.append(cwrap, this.assField(cue, "Name", t("actor"), "text", "se-actorfield", t("tipActor")), this.assField(cue, "Layer", t("layer"), "number", "se-numfield", t("tipLayer")), this.assEffectField(cue));
     box.appendChild(row);
 
     // Margins group: Left / Right, and Vertical only when the line is top/bottom aligned.
@@ -2025,25 +2029,12 @@ class SubtitleEditor implements SubtitleEditorHandle {
     return group;
   }
 
-  private assField(cue: Cue, key: string, label: string, type: "text" | "number", cls: string, datalist?: string[], tip?: string): HTMLElement {
+  private assField(cue: Cue, key: string, label: string, type: "text" | "number", cls: string, tip?: string): HTMLElement {
     const wrap = el("label", `se-field ${cls}`, label);
     if (tip) wrap.title = tip;
     const input = document.createElement("input");
     input.type = type;
     input.value = cue.assFields?.[key] ?? (type === "number" ? "0" : "");
-    if (datalist) {
-      const id = `se-dl-${key}`;
-      input.setAttribute("list", id);
-      const dl = document.createElement("datalist");
-      dl.id = id;
-      for (const v of datalist) {
-        const o = document.createElement("option");
-        o.value = v;
-        dl.appendChild(o);
-      }
-      wrap.appendChild(dl);
-      input.title = t("effectHint");
-    }
     const commit = () => {
       (cue.assFields ??= {})[key] = input.value;
       this.refreshRow(cue.id);
