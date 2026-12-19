@@ -180,7 +180,7 @@ export function injectStyles(): void {
 .se-listhead,.se-row,.se-ass .se-listhead,.se-ass .se-row{grid-template-columns:34px 88px 88px 1fr;}
 .se-dur,.se-cps,.se-actor{display:none;}
 .se-times{gap:6px;}
-.se-field input{width:82px;}
+.se-field input{width:calc(12ch + 14px);}
 .se-detail{max-height:52%;overflow-y:auto;flex-shrink:0;}
 .se-detail textarea{min-height:44px;}
 .se-problems{width:auto;left:8px;right:8px;}
