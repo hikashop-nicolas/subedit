@@ -875,9 +875,9 @@ class SubtitleEditor implements SubtitleEditorHandle {
     );
     times.appendChild(
       this.timeField(t("duration"), ((cue.endMs - cue.startMs) / 1000).toFixed(3), (v) => {
-        const secs = parseFloat(v);
+        const secs = parseFloat(v.replace(",", "."));
         if (!Number.isNaN(secs)) this.updateCue(cue.id, { endMs: cue.startMs + Math.round(secs * 1000) });
-      }),
+      }, "decimal"),
     );
     if (this.doc.format === "ass") times.appendChild(this.styleField(cue));
     // Live reading-speed feedback for the selected cue, right-aligned in the times row.
@@ -1840,10 +1840,12 @@ class SubtitleEditor implements SubtitleEditorHandle {
     frz.focus();
   }
 
-  private timeField(label: string, value: string, onCommit: (v: string) => void): HTMLElement {
+  // Seconds alone get the number keypad on a phone; a timestamp needs ":", which it lacks.
+  private timeField(label: string, value: string, onCommit: (v: string) => void, inputMode?: "decimal"): HTMLElement {
     const wrap = el("label", "se-field", label);
     const input = document.createElement("input");
     input.value = value;
+    if (inputMode) input.inputMode = inputMode;
     const commit = () => onCommit(input.value.trim());
     input.addEventListener("change", commit);
     input.addEventListener("blur", commit);

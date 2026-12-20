@@ -85,6 +85,14 @@ describe("editing a subtitle file", () => {
     });
   });
 
+  it("sets a cue's length in seconds from a number keypad, comma or point", () => {
+    cy.get(".se-row").eq(0).click();
+    cy.get(".se-times .se-field input").eq(2).should("have.attr", "inputmode", "decimal");
+    cy.get(".se-times .se-field input").eq(0).should("not.have.attr", "inputmode");
+    cy.get(".se-times .se-field input").eq(2).clear().type("2,5").blur();
+    handle().then((h) => expect(h.getText()).to.contain("00:00:01,000 --> 00:00:03,500"));
+  });
+
   it("keeps the selection in step with the arrow keys", () => {
     cy.get(".se-row").eq(0).click();
     cy.get(".se-row").eq(0).should("have.class", "sel");
