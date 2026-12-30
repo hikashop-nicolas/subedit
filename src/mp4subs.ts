@@ -3,6 +3,7 @@
 // we read the sample tables it doesn't parse (stsc/stsz/stco/co64) from raw bytes, for
 // fragmented files we use its parsed trun/tfhd/tfdt. Each sample is decoded per its format
 // (tx3g/mov_text or wvtt/WebVTT) and emitted as a WebVTT document.
+import { lang3to2 } from "./langs";
 import ISOBoxer, { type ISOBox, type ISOFile } from "codem-isoboxer";
 
 interface RawSample {
@@ -101,8 +102,6 @@ function walkBoxes(buf: Uint8Array, cb: (type: string, payload: Uint8Array) => v
   }
 }
 
-const LANG3TO2: Record<string, string> = { eng: "en", fra: "fr", fre: "fr", jpn: "ja", spa: "es", deu: "de", ger: "de", ita: "it", por: "pt", nld: "nl", dut: "nl", rus: "ru", zho: "zh", chi: "zh", kor: "ko", ara: "ar" };
-
 export function decodeMdhdLanguage(lang: number | string | undefined): string {
   let code = "";
   if (typeof lang === "string") code = lang;
@@ -111,7 +110,7 @@ export function decodeMdhdLanguage(lang: number | string | undefined): string {
   }
   code = code.toLowerCase().replace(/[^a-z]/g, "");
   if (!code || code === "und") return "";
-  return LANG3TO2[code] ?? code;
+  return lang3to2(code);
 }
 
 function fmtTs(ms: number): string {

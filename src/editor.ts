@@ -6,6 +6,7 @@
 // (double-click a cue to seek, current cue highlights); a later phase swaps in the
 // mediaplay embed for full-format playback and live subtitle rendering.
 
+import { lang3to2 } from "./langs";
 import {
   type Cue,
   type AssStyle,
@@ -197,11 +198,10 @@ const newTrackId = (): string => `tr${(trackSeq += 1)}`;
 
 // Embedded tracks tag language as ISO 639-2 (e.g. "eng"); map to the 2-letter code the UI
 // (track label, translate source auto-detect) uses. "und"/unknown -> "".
-const LANG3TO2: Record<string, string> = { eng: "en", fra: "fr", fre: "fr", jpn: "ja", spa: "es", deu: "de", ger: "de", ita: "it", por: "pt", nld: "nl", dut: "nl", rus: "ru", zho: "zh", chi: "zh", kor: "ko", ara: "ar" };
 const normalizeLang = (code?: string): string => {
   const c = (code ?? "").toLowerCase().replace(/[^a-z]/g, "");
   if (!c || c === "und") return "";
-  return c.length === 3 ? (LANG3TO2[c] ?? c) : c;
+  return c.length === 3 ? (lang3to2(c)) : c;
 };
 
 // Best-effort label + language from a filename, recognising a ".<lang>." tag (e.g.

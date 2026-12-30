@@ -2,6 +2,7 @@
 // audio packets (no re-encode) via mediabunny and writes our subtitle tracks alongside.
 // v1 writes WebVTT subtitle tracks (plain text); styled ASS-in-MKV waits on the mediabunny
 // S_TEXT/ASS fork, and MP4 subtitle output waits on the fork's WebVTT-assert fix.
+import { lang2to3 } from "./langs";
 import {
   Input,
   Output,
@@ -37,9 +38,6 @@ export interface MuxSubtitle {
   kind: "ass" | "vtt";
   content: string; // the ASS document or the WebVTT document
 }
-
-// 2-letter -> ISO 639-2/T for mediabunny's track metadata.
-const LANG2TO3: Record<string, string> = { en: "eng", fr: "fra", ja: "jpn", es: "spa", de: "deu", it: "ita", pt: "por", nl: "nld", ru: "rus", zh: "zho", ko: "kor", ar: "ara" };
 
 // The source media, ideally as a disk-backed Blob/File so BlobSource streams it without ever
 // loading the whole (multi-GB) file into memory. A Uint8Array is accepted too but is wrapped in
@@ -114,7 +112,7 @@ async function runMux(media: MuxMedia, subs: MuxSubtitle[], container: MuxContai
     const src = new TextSubtitleSource(s.kind === "ass" ? "ass" : "webvtt");
     // Only the first subtitle stays default; without this every track omits FlagDefault and
     // Matroska treats an absent flag as default, so the new track would hijack the default.
-    output.addSubtitleTrack(src, { languageCode: LANG2TO3[s.language], name: s.name || undefined, disposition: { default: i === 0 } } as never);
+    output.addSubtitleTrack(src, { languageCode: lang2to3(s.language), name: s.name || undefined, disposition: { default: i === 0 } } as never);
     return { src, content: s.content };
   });
 
