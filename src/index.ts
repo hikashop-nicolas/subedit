@@ -16,7 +16,7 @@ export {
   type SubtitleEditorHandle,
   type UndoHandler,
 } from "./editor";
-export { setLocale, t } from "./i18n";
+export { initLocale, setLocale, t } from "./i18n";
 export {
   type Cue,
   type AssStyle,

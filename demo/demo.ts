@@ -1,4 +1,6 @@
-import { createSubtitleEditor, type SubtitleEditorHandle } from "../src/index";
+import { initLocale, createSubtitleEditor, type SubtitleEditorHandle } from "../src/index";
+
+await initLocale();
 
 const editorEl = document.getElementById("editor")!;
 const fileInput = document.getElementById("file") as HTMLInputElement;

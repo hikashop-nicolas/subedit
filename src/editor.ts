@@ -298,7 +298,7 @@ class SubtitleEditor implements SubtitleEditorHandle {
 
   constructor(container: HTMLElement, input: SubtitleInput, opts: SubtitleEditorOptions) {
     this.opts = opts;
-    if (opts.locale) setLocale(opts.locale);
+    if (opts.locale) void setLocale(opts.locale); // at once when the host loaded it first
     setFontLocale(localeCode());
     const remote = !!opts.fonts?.remote && opts.fonts.remote.provider === "google";
     if (remote) setRemoteEnabled(true);

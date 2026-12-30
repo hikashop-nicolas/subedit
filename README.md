@@ -86,8 +86,7 @@ than loaded into memory.
   MKV, WebVTT in MP4), stream-copying video/audio with no re-encode, streamed to disk so
   multi-GB files never buffer in memory.
 - **Self-contained i18n** (English, French, Japanese, Spanish, German, Portuguese, Russian,
-  Simplified Chinese, Italian, Polish, Korean, Turkish, Dutch, Swedish, Norwegian Bokmål, Danish, Ukrainian, Czech, Slovak, Bulgarian, Serbian, Croatian, Hungarian, Hebrew, Arabic, Persian and Traditional Chinese), auto-detected, host-overridable
-  via `setLocale()`.
+  Simplified Chinese, Italian, Polish, Korean, Turkish, Dutch, Swedish, Norwegian Bokmål, Danish, Ukrainian, Czech, Slovak, Bulgarian, Serbian, Croatian, Hungarian, Romanian, Greek, Finnish, Vietnamese, Indonesian, Hebrew, Arabic, Persian and Traditional Chinese), each language loads on demand, so `await initLocale()` (the browser's language) or `await setLocale(code)` before creating an editor; until then the texts are English.
 
 ## Keyboard & accessibility
 
@@ -133,7 +132,7 @@ const edited = handle.getText(); // the edited file, serialized in its format
 `createSubtitleEditor(container, { text, filename? }, options?) -> handle`
 
 - `options.onChange?()` fires after any edit.
-- `options.locale?` forces a UI locale (else auto-detected).
+- `options.locale?` forces a UI locale (load it first with `await setLocale(code)`).
 - `options.showSave?` toggles the toolbar Save button (hosts that own saving pass false).
 - `options.fonts?: { local?: boolean; remote?: false | { provider: "google" } }` sets the font
   sources (via [fontshelf](https://github.com/hikashop-nicolas/fontshelf)): `local` offers
