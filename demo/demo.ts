@@ -1,6 +1,7 @@
 import { initLocale, createSubtitleEditor, type SubtitleEditorHandle } from "../src/index";
 
-await initLocale();
+// Files can be picked while the language still loads, so opening waits for it, not the page.
+const language = initLocale();
 
 const editorEl = document.getElementById("editor")!;
 const fileInput = document.getElementById("file") as HTMLInputElement;
@@ -8,7 +9,8 @@ const openBtn = document.getElementById("open") as HTMLButtonElement;
 const newBtn = document.getElementById("new") as HTMLButtonElement;
 let handle: SubtitleEditorHandle | null = null;
 
-function open(text: string, filename: string): void {
+async function open(text: string, filename: string): Promise<void> {
+  await language;
   handle?.destroy();
   editorEl.textContent = "";
   const win = window as unknown as Record<string, unknown>;
@@ -36,13 +38,13 @@ function open(text: string, filename: string): void {
 openBtn.addEventListener("click", () => fileInput.click());
 fileInput.addEventListener("change", async () => {
   const f = fileInput.files?.[0];
-  if (f) open(await f.text(), f.name);
+  if (f) await open(await f.text(), f.name);
   fileInput.value = ""; // let the same file be re-opened
 });
 
 // New: create a blank SubRip document. The format is then chosen/changed from the editor's
 // own toolbar format switcher (the single source of truth for the document's format).
-newBtn.addEventListener("click", () => open("", "untitled.srt"));
+newBtn.addEventListener("click", () => void open("", "untitled.srt"));
 
 // A small sample so the demo shows something on load.
 const SAMPLE = [
@@ -60,4 +62,4 @@ const SAMPLE = [
   "Load a video to preview.",
   "",
 ].join("\n");
-open(SAMPLE, "sample.srt");
+void open(SAMPLE, "sample.srt");
